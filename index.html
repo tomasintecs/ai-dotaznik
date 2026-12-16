@@ -82,8 +82,14 @@ body.adm #admin{display:block}body.adm main,body.adm .hero p,body.adm .meta{disp
 .resp .none{color:var(--muted);font-style:italic}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .tools input{max-width:320px}
+.ai{border:1.5px solid var(--purple)}
+.ai h3{font-size:1.1rem;margin:22px 0 8px}
+.ai ul{margin:0;padding-left:1.2em}.ai li{margin:6px 0}
+.ai .who{color:var(--muted);font-size:.9rem}
+.ai p{margin:12px 0 0}
 #aLogin{display:flex;gap:12px;flex-wrap:wrap;align-items:center;max-width:560px}
 #aLogin input{flex:1 1 240px}
+#aLogin[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -158,6 +164,11 @@ body.adm #admin{display:block}body.adm main,body.adm .hero p,body.adm .meta{disp
   <p id="aState" class="hint" role="status"></p>
   <div id="aBody" hidden>
     <div class="kpis" id="kpis"></div>
+    <div class="sec ai">
+      <h2>Vyhodnocení</h2>
+      <p id="aiState" class="hint" role="status"></p>
+      <div id="aiOut"></div>
+    </div>
     <div class="grid2">
       <div class="sec"><h2>Nástroje</h2><div id="cTools"></div><p class="other" id="cOther"></p></div>
       <div class="sec"><h2>Jak často</h2><div id="cFreq"></div><h2 style="margin-top:22px">Zájem o inspiraci</h2><div id="cInsp"></div></div>
@@ -280,7 +291,7 @@ async function loadAdmin(){
   if(!k){$('#aLogin').hidden=false;$('#aBody').hidden=true;$('#aState').textContent='Zadejte klíč organizátora.';return}
   $('#aLogin').hidden=true;
   if(!rows.length)$('#aState').textContent='Načítám odpovědi…';
-  try{rows=await rpc('get_all_responses',{p_key:k})||[];drawAdmin()}
+  try{rows=await rpc('get_all_responses',{p_key:k})||[];drawAdmin();if(!aiLoaded){aiLoaded=true;loadSummary()}else if(lastSummary)drawSummary(lastSummary)}
   catch(e){
     if(/forbidden/.test(e.message)){try{localStorage.removeItem(AKEY);sessionStorage.removeItem(AKEY)}catch(_){}
       $('#aLogin').hidden=false;$('#aBody').hidden=true;$('#aState').textContent='Neplatný klíč.'}
@@ -290,7 +301,23 @@ async function loadAdmin(){
 $('#aLogin').addEventListener('submit',e=>{e.preventDefault();const k=$('#aKey').value.trim();if(!k)return;
   try{localStorage.setItem(AKEY,k)}catch(_){}$('#aKey').value='';loadAdmin()});
 $('#aRefresh').addEventListener('click',loadAdmin);
-$('#aOut').addEventListener('click',()=>{try{localStorage.removeItem(AKEY)}catch(_){}rows=[];loadAdmin()});
+
+/* ---- AI shrnutí ---- */
+let aiLoaded=false,lastSummary=null;
+const li=a=>(a||[]).map(x=>`<li>${x}</li>`).join('');
+function drawSummary(s){
+  lastSummary=s;
+  if(!s){$('#aiOut').innerHTML='';$('#aiState').textContent='Vyhodnocení zatím není připravené.';return}
+  const d=s.data||{},fresh=rows.length-(s.n||0);
+  $('#aiState').textContent=`Připraveno ${fmt(s.createdAt)} z ${s.n} odpovědí`+(fresh>0?` · od té doby ${fresh} nových.`:'.');
+  $('#aiOut').innerHTML=`<p>${esc(d.overview)}</p>
+   <h3>Témata</h3><ul>${li((d.themes||[]).map(t=>`<b>${esc(t.title)}</b> – ${esc(t.description)} <span class="who">(${esc((t.people||[]).join(', '))})</span>`))}</ul>
+   <h3>Nejzajímavější vychytávky</h3><ul>${li((d.highlights||[]).map(h=>`<b>${esc(h.name)}</b>: ${esc(h.tip)} <span class="who">– ${esc(h.why)}</span>`))}</ul>
+   <h3>Kdo by mohl ostatní učit</h3><ul>${li((d.experts||[]).map(x=>`<b>${esc(x.name)}</b> – ${esc(x.area)}`))}</ul>
+   <h3>Doporučené další kroky</h3><ul>${li((d.nextSteps||[]).map(esc))}</ul>`;
+}
+async function loadSummary(){try{drawSummary(await rpc('get_summary',{p_key:adminKey()}))}catch(e){}}
+$('#aOut').addEventListener('click',()=>{try{localStorage.removeItem(AKEY)}catch(_){}rows=[];aiLoaded=false;drawSummary(null);loadAdmin()});
 const route=()=>{
   if(location.hash==='#vysledky'){document.body.classList.add('adm');loadAdmin();if(!poll)poll=setInterval(()=>{if(adminKey())loadAdmin()},60000)}
   else{document.body.classList.remove('adm');if(poll){clearInterval(poll);poll=null}}
