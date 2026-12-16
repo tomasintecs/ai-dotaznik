@@ -27,6 +27,12 @@ h1,h2,h3{color:var(--ink);font-weight:700;line-height:1.1;margin:0 0 .4em}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .meta span{border:2px solid var(--teal);border-radius:999px;padding:3px 12px;font-size:.9rem;font-weight:500}
 .frag{position:absolute;right:0;bottom:0;width:clamp(120px,26vw,260px);z-index:-1;pointer-events:none}
+.hero .wrap{position:relative}
+.qr{position:absolute;top:0;right:20px;background:#fff;border-radius:18px;padding:12px 12px 10px;text-align:center;box-shadow:0 8px 24px rgba(12,38,82,.25)}
+.qr img{display:block;width:170px;height:170px}
+.qr span{display:block;color:var(--navy);font-size:.85rem;font-weight:600;margin-top:4px}
+@media (max-width:760px){.qr{display:none}}
+body.adm .qr{display:none}
 main{padding:36px 0 80px}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:22px;box-shadow:0 1px 2px rgba(12,38,82,.04),0 8px 24px rgba(12,38,82,.06)}
 .sec h2{font-size:1.45rem;display:flex;gap:12px;align-items:center}
@@ -92,6 +98,7 @@ body.adm #admin{display:block}body.adm main,body.adm .hero p,body.adm .meta{disp
 <path d="M285.881 69.4376C285.881 47.6125 302.41 30.7676 324.644 30.7676C338.832 30.7676 351.412 38.2379 357.702 49.5167L338.54 60.6489C336.053 55.5222 330.787 52.4462 324.351 52.4462C314.843 52.4462 307.822 59.3306 307.822 69.4376C307.822 79.5445 314.843 86.4289 324.351 86.4289C330.787 86.4289 336.199 83.3529 338.54 78.2262L357.702 89.212C351.412 100.637 338.979 108.108 324.644 108.108C302.41 108.108 285.881 91.2627 285.881 69.4376Z" fill="white"/>
 <path d="M433.904 84.0853C433.904 100.93 419.276 108.108 403.479 108.108C388.851 108.108 377.734 102.541 372.03 90.6768L391.045 79.8375C392.947 85.4036 397.043 88.4796 403.479 88.4796C408.745 88.4796 411.378 86.8684 411.378 83.9388C411.378 75.8826 375.394 80.1304 375.394 54.7898C375.394 38.8238 388.851 30.7676 404.064 30.7676C415.912 30.7676 426.444 36.0408 432.588 46.4406L413.864 56.5476C411.816 52.7392 408.891 50.1026 404.064 50.1026C400.261 50.1026 397.92 51.5674 397.92 54.2039C397.92 62.5531 433.904 56.987 433.904 84.0853Z" fill="white"/>
 </svg>
+    <figure class="qr" style="margin:0"><img src="qr-dotaznik.png" alt="QR kód odkazující na tento dotazník" width="170" height="170"><span>Naskenujte telefonem</span></figure>
     <h1>Podělte se o své <span class="sig">AI vychytávky</span></h1>
     <p>Skoro každý z nás si už vyladil nějaký prompt, skill, agenta nebo automatizaci, o které ostatní nevědí. Napište nám krátce, co používáte – posbíráme to na jedno místo.</p>
     <div class="meta"><span>cca 2 minuty</span><span>můžete se vrátit a doplnit</span><span>odpovědi vidí jen organizátor</span></div>
